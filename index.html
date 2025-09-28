@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Search Puzzle Generator</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .puzzle-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .puzzle-container {
+            background: white;
+            border: 3px solid #4facfe;
+            border-radius: 10px;
+            padding: 1rem;
+            display: grid;
+            place-items: center;
+            min-height: 300px;
+        }
+
+        #puzzle {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+
+        #puzzle td {
+            width: 35px;
+            height: 35px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            background: #fff;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .word-list {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .word-list h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        #words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .word {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+        }
+
+        .download-solution-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .solution-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+
+        .message {
+            text-align: center;
+            padding: 1rem;
+            font-weight: 500;
+        }
+
+        .success {
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+
+        .error {
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        .download-options {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+
+        .download-info {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        #puzzle-wrapper {
+            text-align: center;
+        }
+
+        #puzzle-title-display {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .solution-legend {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Word Search Puzzle Generator</h1>
+            <p class="subtitle">Create, download, and print custom word search puzzles</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="puzzle-title">Puzzle Title</label>
+                    <input type="text" id="puzzle-title" placeholder="Enter puzzle title" value="My Word Search">
+                </div>
+                
+                <div class="form-group">
+                    <label for="word-input">Words (one per line or comma-separated)</label>
+                    <textarea id="word-input" placeholder="Enter words to find...">python
+javascript
+html
+css
+react
+node
+vue
+angular
+django
+flask</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="grid-size">Grid Size</label>
+                    <input type="number" id="grid-size" min="10" max="20" value="15">
+                </div>
+                
+                <button id="generate-btn">Generate Puzzle</button>
+            </div>
+
+            <div class="puzzle-section">
+                <div class="puzzle-container">
+                    <div id="puzzle-wrapper">
+                        <h3 id="puzzle-title-display">My Word Search</h3>
+                        <table id="puzzle"></table>
+                        <div id="solution-legend" class="solution-legend" style="display: none;">
+                            Color-coded solution shown
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="word-list">
+                    <h3>Words to Find:</h3>
+                    <div id="words"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="download-btn" class="download-btn">Download Puzzle</button>
+            <button id="download-solution-btn" class="download-solution-btn">Download with Solution</button>
+            <button id="print-btn" class="print-btn">Print Puzzle</button>
+            <button id="solve-btn" class="solution-btn">Show Solution</button>
+            <button id="new-btn">New Puzzle</button>
+        </div>
+
+        <div class="download-options">
+            <p class="download-info">Choose to download either the puzzle alone or with the solution highlighted</p>
+        </div>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        class WordSearchPuzzle {
+            constructor() {
+                this.grid = [];
+                this.words = [];
+                this.wordPlacements = [];
+                this.isSolving = false;
+                this.colorPalette = [
+                    '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFE66D', '#FF9F1C',
+                    '#6A0572', '#AB83A1', '#5C80BC', '#9EE493', '#F25F5C'
+                ];
+                
+                this.initializeEventListeners();
+                this.generatePuzzle();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('generate-btn').addEventListener('click', () => this.generatePuzzle());
+                document.getElementById('download-btn').addEventListener('click', () => this.downloadPuzzle(false));
+                document.getElementById('download-solution-btn').addEventListener('click', () => this.downloadPuzzle(true));
+                document.getElementById('print-btn').addEventListener('click', () => this.printPuzzle());
+                document.getElementById('solve-btn').addEventListener('click', () => this.toggleSolution());
+                document.getElementById('new-btn').addEventListener('click', () => this.newPuzzle());
+            }
+
+            generatePuzzle() {
+                const wordInput = document.getElementById('word-input').value;
+                const gridSize = parseInt(document.getElementById('grid-size').value);
+                const title = document.getElementById('puzzle-title').value;
+                
+                // Update title display
+                document.getElementById('puzzle-title-display').textContent = title;
+                
+                // Parse words
+                this.words = wordInput.split(/[\n,]+/).map(word => word.trim().toUpperCase()).filter(word => word.length > 0);
+                
+                if (this.words.length === 0) {
+                    this.showMessage('Please enter some words!', 'error');
+                    return;
+                }
+
+                const maxWordLength = Math.max(...this.words.map(word => word.length));
+                if (maxWordLength > gridSize) {
+                    this.showMessage(`Some words are too long for the grid. Maximum length: ${gridSize}`, 'error');
+                    return;
+                }
+
+                this.wordPlacements = [];
+                this.createGrid(gridSize);
+                this.placeWords();
+                this.fillEmptyCells();
+                this.displayPuzzle();
+                this.displayWordList();
+                
+                this.showMessage('Puzzle generated successfully!', 'success');
+            }
+
+            createGrid(size) {
+                this.grid = Array(size).fill().map(() => Array(size).fill(''));
+            }
+
+            placeWords() {
+                const directions = [
+                    [0, 1], [1, 0], [1, 1], [1, -1], 
+                    [0, -1], [-1, 0], [-1, -1], [-1, 1]
+                ];
+
+                this.wordPlacements = [];
+                
+                for (const word of this.words) {
+                    let placed = false;
+                    let attempts = 0;
+                    
+                    while (!placed && attempts < 100) {
+                        attempts++;
+                        const direction = directions[Math.floor(Math.random() * directions.length)];
+                        const row = Math.floor(Math.random() * this.grid.length);
+                        const col = Math.floor(Math.random() * this.grid[0].length);
+                        
+                        if (this.canPlaceWord(word, row, col, direction)) {
+                            const placement = {
+                                word: word,
+                                startRow: row,
+                                startCol: col,
+                                direction: direction,
+                                cells: []
+                            };
+                            
+                            this.placeWord(word, row, col, direction, placement);
+                            this.wordPlacements.push(placement);
+                            placed = true;
+                        }
+                    }
+                }
+            }
+
+            canPlaceWord(word, row, col, direction) {
+                for (let i = 0; i < word.length; i++) {
+                    const newRow = row + i * direction[0];
+                    const newCol = col + i * direction[1];
+                    
+                    if (newRow < 0 || newRow >= this.grid.length || newCol < 0 || newCol >= this.grid[0].length) {
+                        return false;
+                    }
+                    
+                    if (this.grid[newRow][newCol] !== '' && this.grid[newRow][newCol] !== word[i]) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            placeWord(word, row, col, direction, placement) {
+                for (let i = 0; i < word.length; i++) {
+                    const newRow = row + i * direction[0];
+                    const newCol = col + i * direction[1];
+                    this.grid[newRow][newCol] = word[i];
+                    placement.cells.push({row: newRow, col: newCol});
+                }
+            }
+
+            fillEmptyCells() {
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                for (let i = 0; i < this.grid.length; i++) {
+                    for (let j = 0; j < this.grid[i].length; j++) {
+                        if (this.grid[i][j] === '') {
+                            this.grid[i][j] = letters[Math.floor(Math.random() * letters.length)];
+                        }
+                    }
+                }
+            }
+
+            displayPuzzle() {
+                const puzzleElement = document.getElementById('puzzle');
+                puzzleElement.innerHTML = '';
+                
+                for (let i = 0; i < this.grid.length; i++) {
+                    const row = document.createElement('tr');
+                    
+                    for (let j = 0; j < this.grid[i].length; j++) {
+                        const cell = document.createElement('td');
+                        cell.textContent = this.grid[i][j];
+                        cell.dataset.row = i;
+                        cell.dataset.col = j;
+                        row.appendChild(cell);
+                    }
+                    
+                    puzzleElement.appendChild(row);
+                }
+            }
+
+            displayWordList() {
+                const wordsContainer = document.getElementById('words');
+                wordsContainer.innerHTML = '';
+                
+                this.words.forEach((word, index) => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'word';
+                    wordElement.textContent = word;
+                    wordElement.dataset.word = word;
+                    wordsContainer.appendChild(wordElement);
+                });
+            }
+
+            async downloadPuzzle(withSolution = false) {
+                try {
+                    this.showMessage('Preparing download...', 'success');
+                    
+                    const wasSolving = this.isSolving;
+                    const solutionLegend = document.getElementById('solution-legend');
+                    
+                    // Show solution if requested
+                    if (withSolution && !this.isSolving) {
+                        this.showSolution();
+                        solutionLegend.style.display = 'block';
+                    } else if (!withSolution && this.isSolving) {
+                        this.hideSolution();
+                        solutionLegend.style.display = 'none';
+                    }
+                    
+                    // Wait a moment for the DOM to update
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    
+                    const puzzleWrapper = document.getElementById('puzzle-wrapper');
+                    
+                    // Use html2canvas to capture the puzzle
+                    const canvas = await html2canvas(puzzleWrapper, {
+                        backgroundColor: '#ffffff',
+                        scale: 2,
+                        logging: false
+                    });
+                    
+                    // Create download link
+                    const link = document.createElement('a');
+                    const fileName = withSolution ? 
+                        `word-search-puzzle-with-solution-${new Date().getTime()}.png` :
+                        `word-search-puzzle-${new Date().getTime()}.png`;
+                    
+                    link.download = fileName;
+                    link.href = canvas.toDataURL('image/png');
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // Restore previous state
+                    if (withSolution && !wasSolving) {
+                        setTimeout(() => {
+                            this.hideSolution();
+                            solutionLegend.style.display = 'none';
+                        }, 500);
+                    } else if (!withSolution && wasSolving) {
+                        setTimeout(() => {
+                            this.showSolution();
+                            solutionLegend.style.display = 'block';
+                        }, 500);
+                    }
+                    
+                    this.showMessage(`Puzzle ${withSolution ? 'with solution ' : ''}downloaded successfully!`, 'success');
+                    
+                } catch (error) {
+                    console.error('Error downloading puzzle:', error);
+                    this.showMessage('Error downloading puzzle. Please try again.', 'error');
+                }
+            }
+
+            toggleSolution() {
+                this.isSolving = !this.isSolving;
+                const solveBtn = document.getElementById('solve-btn');
+                const solutionLegend = document.getElementById('solution-legend');
+                
+                if (this.isSolving) {
+                    this.showSolution();
+                    solveBtn.textContent = 'Hide Solution';
+                    solveBtn.style.background = 'linear-gradient(135deg, #2ecc71 0%, #27ae60 100%)';
+                    solutionLegend.style.display = 'block';
+                } else {
+                    this.hideSolution();
+                    solveBtn.textContent = 'Show Solution';
+                    solveBtn.style.background = 'linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)';
+                    solutionLegend.style.display = 'none';
+                }
+            }
+
+            showSolution() {
+                this.wordPlacements.forEach((placement, index) => {
+                    const color = this.colorPalette[index % this.colorPalette.length];
+                    
+                    placement.cells.forEach(cell => {
+                        const cellElement = document.querySelector(
+                            `td[data-row="${cell.row}"][data-col="${cell.col}"]`
+                        );
+                        if (cellElement) {
+                            cellElement.style.backgroundColor = color;
+                            cellElement.style.color = '#fff';
+                        }
+                    });
+                });
+            }
+
+            hideSolution() {
+                const cells = document.querySelectorAll('#puzzle td');
+                cells.forEach(cell => {
+                    cell.style.backgroundColor = '';
+                    cell.style.color = '';
+                });
+            }
+
+            printPuzzle() {
+                window.print();
+            }
+
+            newPuzzle() {
+                this.isSolving = false;
+                document.getElementById('solve-btn').textContent = 'Show Solution';
+                document.getElementById('solve-btn').style.background = 'linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)';
+                document.getElementById('solution-legend').style.display = 'none';
+                this.generatePuzzle();
+            }
+
+            showMessage(text, type) {
+                const messageElement = document.getElementById('message');
+                messageElement.textContent = text;
+                messageElement.className = `message ${type}`;
+                
+                setTimeout(() => {
+                    messageElement.textContent = '';
+                    messageElement.className = 'message';
+                }, 3000);
+            }
+        }
+
+        // Initialize the puzzle when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new WordSearchPuzzle();
+        });
+    </script>
+</body>
+</html>
